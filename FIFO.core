@@ -25,9 +25,12 @@ CAPI=2:
 # 2026-11-27  1.3.0    mrosiere Add fifo_async (two clocks, ram_1r1w_2c,
 #                               Gray pointers of gray_pkg, reset released on
 #                               each clock) and tb_fifo_async
+# 2026-12-10  1.3.1    mrosiere One target per scenario in every configuration
+#                               tb_fifo_async : clocks started together before
+#                               each scenario
 #-----------------------------------------------------------------------------
 
-name        : asylum:component:fifo:1.3.0
+name        : asylum:component:fifo:1.3.1
 description : "FIFO Module (fifo_sync : one clock, fifo_async : two clocks)"
 
 #=========================================
