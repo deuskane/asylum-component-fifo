@@ -310,7 +310,7 @@ Checks counted as the `=> OK` lines of the log, reference configuration `DEPTH =
 | `random` | 10647 | 1200 cycles of random writes and reads in 4 profiles (balanced, toward full, toward empty, busy), then drain (cycle by cycle) |
 | `async_reset` | 131 | FIFO full, reset asserted between two clock edges: empty at once; the words written after the reset are read back (cycle by cycle) |
 
-`tb_fifo_async`, reference configuration `DEPTH = 8`, write clock 10 ns, read clock 13 ns (same sequencer; the flags are checked once both synchronizers have settled):
+`tb_fifo_async`, reference configuration `DEPTH = 8`, write clock 10 ns, read clock 13 ns (same sequencer, which also stops both clocks and starts them together before each scenario, so that the phase between the clocks does not depend on the previous scenarios; the flags are checked once both synchronizers have settled):
 
 | Name | Checks | Description |
 |------|--------|-------------|
@@ -341,10 +341,10 @@ The testbench was validated with 28 RTL mutants of `fifo_sync.vhd` (flags, point
 | `sim_fifo_depth1_read_async` | `tb_fifo_sync` | `DEPTH = 1`, `SYNC_READ = false`, every scenario but `half_full` (10664 checks) |
 | `sim_fifo_async_depth8` | `tb_fifo_async` | `fifo_async` reference configuration (`DEPTH = 8`, write clock 10 ns, read clock 13 ns): build and elaboration only |
 | `sim_fifo_async_depth8_<name>` | `tb_fifo_async` | One target per scenario: `_reset_values`, `_write_read`, `_fill_drain`, `_overflow`, `_underflow`, `_stream`, `_async_reset`, `_clock_stop`, `_reset_release`, `_reset_traffic` (505 checks in all) |
-| `sim_fifo_async_depth4_write_fast` | `tb_fifo_async` | `DEPTH = 4`, write clock 7 ns, read clock 23 ns, every scenario (347 checks) |
-| `sim_fifo_async_depth16_read_fast` | `tb_fifo_async` | `DEPTH = 16`, write clock 23 ns, read clock 7 ns, every scenario (854 checks) |
-| `sim_fifo_async_depth8_same_clock` | `tb_fifo_async` | `DEPTH = 8`, both clocks of 10 ns with their edges together, every scenario (512 checks) |
-| `sim_fifo_async_depth1` | `tb_fifo_async` | `DEPTH = 1`, write clock 10 ns, read clock 13 ns, every scenario (207 checks) |
+| `sim_fifo_async_depth4_write_fast` | `tb_fifo_async` | `DEPTH = 4`, write clock 7 ns, read clock 23 ns, every scenario (333 checks) |
+| `sim_fifo_async_depth16_read_fast` | `tb_fifo_async` | `DEPTH = 16`, write clock 23 ns, read clock 7 ns, every scenario (829 checks) |
+| `sim_fifo_async_depth8_same_clock` | `tb_fifo_async` | `DEPTH = 8`, both clocks of 10 ns with their edges together, every scenario (553 checks) |
+| `sim_fifo_async_depth1` | `tb_fifo_async` | `DEPTH = 1`, write clock 10 ns, read clock 13 ns, every scenario (192 checks) |
 | `lint_ghdl` | `asylum.fifo_sync` | GHDL `-Wall -Werror` analysis and elaboration of `fifo_sync`, default generics |
 | `lint_ghdl_synth_<config>` | `asylum.fifo_sync` | `ghdl --synth` check (no latch, synthesizable) for 5 generic configurations: `default`, `depth1_read_async`, `depth1_read_sync`, `depth8_read_async`, `depth8_read_sync` |
 | `syn_<config>` | `asylum.fifo_sync` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same 5 configurations as `lint_ghdl_synth_<config>` |
