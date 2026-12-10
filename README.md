@@ -310,7 +310,7 @@ Checks counted as the `=> OK` lines of the log, reference configuration `DEPTH =
 | `random` | 10647 | 1200 cycles of random writes and reads in 4 profiles (balanced, toward full, toward empty, busy), then drain (cycle by cycle) |
 | `async_reset` | 131 | FIFO full, reset asserted between two clock edges: empty at once; the words written after the reset are read back (cycle by cycle) |
 
-`tb_fifo_async`, reference configuration `DEPTH = 8`, write clock 10 ns, read clock 13 ns (same sequencer; the flags are checked once both synchronizers have settled):
+`tb_fifo_async`, reference configuration `DEPTH = 8`, write clock 10 ns, read clock 13 ns (same sequencer, which also stops both clocks and starts them together before each scenario, so that the phase between the clocks does not depend on the previous scenarios; the flags are checked once both synchronizers have settled):
 
 | Name | Checks | Description |
 |------|--------|-------------|
@@ -334,23 +334,28 @@ The testbench was validated with 28 RTL mutants of `fifo_sync.vhd` (flags, point
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | *(none)* | HDL fileset only (not a simulation) |
-| `sim_fifo_depth8_read_sync` | `tb_fifo_sync` | Reference configuration (`DEPTH = 8`, `SYNC_READ = true`): build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
-| `sim_fifo_depth8_read_sync_<name>` | `tb_fifo_sync` | One target per scenario: `sim_fifo_depth8_read_sync_reset_values`, `_write_read`, `_fill_drain`, `_alternate`, `_half_full`, `_overflow`, `_underflow`, `_push_pop`, `_random`, `_async_reset` (13452 checks in all) |
-| `sim_fifo_depth8_read_async` | `tb_fifo_sync` | `DEPTH = 8`, `SYNC_READ = false`, every scenario (13452 checks) |
-| `sim_fifo_depth1_read_sync` | `tb_fifo_sync` | `DEPTH = 1`, `SYNC_READ = true`, every scenario but `half_full` (10664 checks) |
-| `sim_fifo_depth1_read_async` | `tb_fifo_sync` | `DEPTH = 1`, `SYNC_READ = false`, every scenario but `half_full` (10664 checks) |
+| `sim_fifo_depth8_read_sync` | `tb_fifo_sync` | Reference configuration (`DEPTH = 8`, `SYNC_READ = true`): build and elaboration only (`TESTS_LIST` empty) |
+| `sim_fifo_<config>_<name>` | `tb_fifo_sync` | One target per configuration and scenario (table below), e.g. `sim_fifo_depth8_read_sync_push_pop`, `sim_fifo_depth1_read_async_random` |
 | `sim_fifo_async_depth8` | `tb_fifo_async` | `fifo_async` reference configuration (`DEPTH = 8`, write clock 10 ns, read clock 13 ns): build and elaboration only |
-| `sim_fifo_async_depth8_<name>` | `tb_fifo_async` | One target per scenario: `_reset_values`, `_write_read`, `_fill_drain`, `_overflow`, `_underflow`, `_stream`, `_async_reset`, `_clock_stop`, `_reset_release`, `_reset_traffic` (505 checks in all) |
-| `sim_fifo_async_depth4_write_fast` | `tb_fifo_async` | `DEPTH = 4`, write clock 7 ns, read clock 23 ns, every scenario (347 checks) |
-| `sim_fifo_async_depth16_read_fast` | `tb_fifo_async` | `DEPTH = 16`, write clock 23 ns, read clock 7 ns, every scenario (854 checks) |
-| `sim_fifo_async_depth8_same_clock` | `tb_fifo_async` | `DEPTH = 8`, both clocks of 10 ns with their edges together, every scenario (512 checks) |
-| `sim_fifo_async_depth1` | `tb_fifo_async` | `DEPTH = 1`, write clock 10 ns, read clock 13 ns, every scenario (207 checks) |
+| `sim_fifo_async_<config>_<name>` | `tb_fifo_async` | One target per configuration and scenario (table below), e.g. `sim_fifo_async_depth8_stream`, `sim_fifo_async_depth1_clock_stop` |
 | `lint_ghdl` | `asylum.fifo_sync` | GHDL `-Wall -Werror` analysis and elaboration of `fifo_sync`, default generics |
 | `lint_ghdl_synth_<config>` | `asylum.fifo_sync` | `ghdl --synth` check (no latch, synthesizable) for 5 generic configurations: `default`, `depth1_read_async`, `depth1_read_sync`, `depth8_read_async`, `depth8_read_sync` |
 | `syn_<config>` | `asylum.fifo_sync` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same 5 configurations as `lint_ghdl_synth_<config>` |
 | `lint_ghdl_synth_async_<config>`, `syn_async_<config>` | `asylum.fifo_async` | The same for `fifo_async`: `default` (`DEPTH = 4`), `depth16` |
 
-The reference configuration has a build-only base target and one target per scenario: one CI job per scenario, a failure is isolated. Every other configuration has one target that runs its whole list: the `TEST <i>/<N>` header names a failing scenario. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration. `DEPTH` and `SYNC_READ` are generics of the testbench too: one build runs every configuration.
+Each scenario of each configuration is its own target `sim_fifo_<config>_<name>` or `sim_fifo_async_<config>_<name>`, `<name>` one of the scenarios above: one CI job per scenario, a failure is isolated. The reference configuration of each testbench also has the build-only base target. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration. `DEPTH` and `SYNC_READ` are generics of the testbench too: one build runs every configuration.
+
+| Testbench | Configuration | Targets | Scenarios | Checks |
+|-----------|---------------|---------|-----------|--------|
+| `tb_fifo_sync` | `DEPTH = 8`, `SYNC_READ = true` (reference) | `sim_fifo_depth8_read_sync_<name>` | 10 | 13452 |
+| `tb_fifo_sync` | `DEPTH = 8`, `SYNC_READ = false` | `sim_fifo_depth8_read_async_<name>` | 10 | 13452 |
+| `tb_fifo_sync` | `DEPTH = 1`, `SYNC_READ = true` | `sim_fifo_depth1_read_sync_<name>` | 9 (no `half_full`) | 10664 |
+| `tb_fifo_sync` | `DEPTH = 1`, `SYNC_READ = false` | `sim_fifo_depth1_read_async_<name>` | 9 (no `half_full`) | 10664 |
+| `tb_fifo_async` | `DEPTH = 8`, write clock 10 ns, read clock 13 ns (reference) | `sim_fifo_async_depth8_<name>` | 10 | 505 |
+| `tb_fifo_async` | `DEPTH = 4`, write clock 7 ns, read clock 23 ns | `sim_fifo_async_depth4_write_fast_<name>` | 10 | 333 |
+| `tb_fifo_async` | `DEPTH = 16`, write clock 23 ns, read clock 7 ns | `sim_fifo_async_depth16_read_fast_<name>` | 10 | 829 |
+| `tb_fifo_async` | `DEPTH = 8`, both clocks of 10 ns, edges together | `sim_fifo_async_depth8_same_clock_<name>` | 10 | 553 |
+| `tb_fifo_async` | `DEPTH = 1`, write clock 10 ns, read clock 13 ns | `sim_fifo_async_depth1_<name>` | 10 | 192 |
 
 Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-fifo/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
 
@@ -361,20 +366,21 @@ From a clone of [asylum-project](https://github.com/deuskane/asylum-project) (GH
 ```bash
 make help                                # variables, rules and targets
 make sim_fifo_depth8_read_sync_push_pop  # one scenario, log in log/
-make sim_fifo_depth1_read_sync           # every scenario of a configuration
+make sim_fifo_depth1_read_sync_random    # one scenario of another configuration
 make nonreg_sim                          # every sim_* target
 make nonreg_lint                         # every lint_* target
 make nonreg_syn                          # every syn_* target (Yosys, figures of Resources)
+make TARGETS_FILTER=^sim_fifo_depth1_read_sync_ nonreg_sim   # every scenario of a configuration
 ```
 
 To run a list of scenarios, build the testbench once, then run the list without recompiling with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
 make sim_fifo_depth8_read_sync           # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_fifo_depth8_read_sync asylum:component:fifo:1.3.0 --TESTS_LIST=push_pop,random --DEPTH=2
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_fifo_depth8_read_sync asylum:component:fifo:1.3.1 --TESTS_LIST=push_pop,random --DEPTH=2
 ```
 
-To add a scenario: a `tb_fifo_sync_<name>_pkg` package in [sim/fifo_sync/](sim/fifo_sync/) and in the `sim_fifo_sync` fileset, its name in `C_TESTS` and its case in `run_test` of [tb_fifo_sync_tests_pkg](sim/fifo_sync/tb_fifo_sync_tests_pkg.vhd), a `sim_fifo_depth8_read_sync_<name>` target and the name in the `TESTS_LIST` of the other configurations in [FIFO.core](FIFO.core), then `make mk/targets.txt` and `make ci_generate`.
+To add a scenario: a `tb_fifo_sync_<name>_pkg` package in [sim/fifo_sync/](sim/fifo_sync/) and in the `sim_fifo_sync` fileset, its name in `C_TESTS` and its case in `run_test` of [tb_fifo_sync_tests_pkg](sim/fifo_sync/tb_fifo_sync_tests_pkg.vhd), a `sim_fifo_<config>_<name>` target for each configuration in [FIFO.core](FIFO.core), then `make mk/targets.txt` and `make ci_generate`.
 
 Outside the CI, GHDL writes a waveform `dut.fst`.
 

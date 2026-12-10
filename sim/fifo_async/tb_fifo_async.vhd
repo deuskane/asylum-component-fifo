@@ -14,7 +14,9 @@
 --              DEPTH        : generic of the DUT (power of 2)
 --              S_CLK_PERIOD, M_CLK_PERIOD : periods of the write and read
 --                             clocks, in ns (unrelated : e.g. 10 and 13)
---              Clock enables (ena) : a scenario may stop a clock.
+--              Clock enables (ena) : a scenario may stop a clock ; the
+--              sequencer stops both clocks and starts them together before
+--              each scenario (same phase, whatever ran before).
 --              Monitor : time of the last transfer of each side and of the
 --              last rise of s_axis_tready_o / m_axis_tvalid_o (latency of
 --              the synchronizers).
@@ -24,6 +26,7 @@
 -- Revisions  :
 -- Date        Version  Author   Description
 -- 2026-11-26  1.0      mrosiere Created
+-- 2026-12-10  1.1      mrosiere Clocks started together before each scenario
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -155,9 +158,14 @@ begin
     end loop;
 
     for i in 1 to list_length(TESTS_LIST) loop
-      -- Reset pulse, handshakes inactive : each scenario starts from reset
+      -- Reset pulse, handshakes inactive : each scenario starts from reset.
+      -- Both clocks stopped (each one within its period), then started
+      -- together : the phase between the clocks does not depend on the
+      -- previous scenarios (duration, clock_stop)
       axis_s <= init_axistream_if_signals(true , C_WIDTH, 1, 1, 1);
       axis_m <= init_axistream_if_signals(false, C_WIDTH, 1, 1, 1);
+      ena    <= (s => false, m => false);
+      wait for C_CFG.s_period + C_CFG.m_period;
       ena    <= (s => true, m => true);
       do_reset(C_CFG, s_clk, arst_b);
 
