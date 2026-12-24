@@ -13,7 +13,7 @@
   ],
   {},
   ["flags",
-    { "name": "m_axis_nb_elt_full_o", "wave": "2.22.22", "data": ["0", "1", "2", "1", "0"] },
+    { "name": "m_axis_nb_elt_full_o", "wave": "2.222.2", "data": ["0", "1", "2", "1", "0"] },
     { "name": "s/m_axis_full_o",       "wave": "0..10.." },
     { "name": "s/m_axis_empty_o",      "wave": "1.0...1" }
   ]
