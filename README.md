@@ -151,8 +151,8 @@ Top-level entity: **`fifo_sync`** ([hdl/fifo_sync.vhd](hdl/fifo_sync.vhd)).
 | `syn_depth1_read_sync` | `fifo_sync`, `DEPTH = 1`, `SYNC_READ = true` | speed<br>area | 1055<br>1023 | 0.28<br>0.27 | 865.0<br>752.7 |
 | `syn_depth8_read_async` | `fifo_sync`, `DEPTH = 8` | speed<br>area | 3162<br>2763 | 0.84<br>0.74 | 507.1<br>396.8 |
 | `syn_depth8_read_sync` | `fifo_sync`, `DEPTH = 8`, `SYNC_READ = true` | speed<br>area | 4050<br>3565 | 1.08<br>0.95 | 498.0<br>380.2 |
-| `syn_async_default` | `fifo_async` | speed<br>area | -<br>- | -<br>- | -<br>- |
-| `syn_async_depth16` | `fifo_async`, `DEPTH = 16` | speed<br>area | -<br>- | -<br>- | -<br>- |
+| `syn_async_default` | `fifo_async` | speed<br>area | -<br>2341 | -<br>0.62 | -<br>- |
+| `syn_async_depth16` | `fifo_async`, `DEPTH = 16` | speed<br>area | -<br>6718 | -<br>1.79 | -<br>- |
 
 **Lattice ECP5, version 1.3.1**
 
@@ -163,8 +163,8 @@ Top-level entity: **`fifo_sync`** ([hdl/fifo_sync.vhd](hdl/fifo_sync.vhd)).
 | `syn_depth1_read_sync` | `fifo_sync`, `DEPTH = 1`, `SYNC_READ = true` | speed<br>area | 28<br>26 | 27<br>27 | 0<br>0 | 0<br>0 | 1<br>0 | 0<br>0 | 0<br>0 | 370.2<br>285.1 |
 | `syn_depth8_read_async` | `fifo_sync`, `DEPTH = 8` | speed<br>area | 36<br>34 | 8<br>8 | 0<br>0 | 2<br>2 | 2<br>1 | 0<br>0 | 0<br>0 | 260.4<br>195.2 |
 | `syn_depth8_read_sync` | `fifo_sync`, `DEPTH = 8`, `SYNC_READ = true` | speed<br>area | 71<br>56 | 25<br>25 | 0<br>0 | 2<br>2 | 17<br>2 | 0<br>0 | 0<br>0 | 213.4<br>161.9 |
-| `syn_async_default` | `fifo_async` | speed<br>area | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- |
-| `syn_async_depth16` | `fifo_async`, `DEPTH = 16` | speed<br>area | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- | -<br>- |
+| `syn_async_default` | `fifo_async` | speed<br>area | -<br>57 | -<br>34 | -<br>0 | -<br>2 | -<br>0 | -<br>0 | -<br>0 | -<br>- |
+| `syn_async_depth16` | `fifo_async`, `DEPTH = 16` | speed<br>area | -<br>86 | -<br>50 | -<br>12 | -<br>2 | -<br>1 | -<br>0 | -<br>0 | -<br>- |
 
 [How the figures are measured](https://github.com/deuskane/asylum-project/blob/main/doc/resources.md). `fifo_async` has no `clk_i` port, so the flow gives no Fmax for it. `SYNC_READ = true` adds `2 x WIDTH + 1` flip-flops: the read register of the RAM, the output register and its valid bit.
 
