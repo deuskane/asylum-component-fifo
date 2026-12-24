@@ -43,7 +43,7 @@ Both have the same handshakes, flags and fill levels.
 - Word width and depth set by generics; the depth is a power of 2, from 1
 - AXI-Stream handshake on both sides: `tvalid`, `tready`, `tdata`
 - The oldest word is on the output before it is read (first-word fall-through)
-- One write and one read per clock cycle
+- Up to one write and one read per clock cycle
 - Full and empty flags on both sides, number of free words and of stored words
 - `fifo_sync`: asynchronous or synchronous RAM read, with the same timing on the ports
 - `fifo_async`: Gray pointers and synchronizers inside; a clock may stop after a transfer
@@ -134,11 +134,11 @@ Top-level entity: **`fifo_sync`** ([hdl/fifo_sync.vhd](hdl/fifo_sync.vhd)).
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `WIDTH` | natural | `8` | Word width in bits |
-| `DEPTH` | natural | `4` | Number of words: a power of 2, 1 included. Another value is an error in simulation |
+| `DEPTH` | natural | `4` | Number of words: a power of 2, 1 included. Another value is an error, in simulation and in synthesis |
 | `SYNC_READ` | boolean | `false` | `fifo_sync` only. `false`: asynchronous RAM read. `true`: synchronous RAM read, for block RAMs |
 
 > [!TIP]
-> A `fifo_async` of 8 words or more can transfer one word per cycle of the slower clock. With fewer words, the delay of the synchronizers limits the rate.
+> For one word per cycle, `fifo_sync` needs 2 words: with `DEPTH = 1`, it transfers one word every 2 cycles. `fifo_async` needs 8 words for one word per cycle of the slower clock: with 4 words and two clocks of the same period, the delay of the synchronizers can reduce the rate to 2/3.
 
 ## Resources
 
@@ -220,7 +220,7 @@ Each side of `fifo_async` has its own pointer. It sends this pointer to the othe
 - **Storage**: the read side reads the RAM one cycle ahead. While the FIFO is empty, it may read the word that is being written. The result is discarded, but the RAM must keep the written word in this case.
 
 > [!IMPORTANT]
-> Constrain the paths between the two clocks, from the Gray registers to the synchronizers and from the RAM to its read register: maximum delay of one period of the destination clock. A false path is also possible, but then the tool does not check this delay.
+> Constrain the paths between the two clocks with a maximum delay: one period of the faster clock from the Gray registers to the synchronizers, one period of `m_clk_i` from the RAM to its read register. With a longer delay on a Gray bit, the other side can sample a mix of two values and show a wrong fill level.
 
 ## Registers
 
